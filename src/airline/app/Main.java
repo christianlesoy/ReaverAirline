@@ -8,6 +8,7 @@ import airline.model.Passenger;
 import airline.model.Seat;
 import airline.service.FlightService;
 import airline.service.BookingService;
+import airline.service.FareService;
 
 public class Main {
 
@@ -17,6 +18,7 @@ public class Main {
 
         FlightService flightService = new FlightService();
         BookingService bookingService = new BookingService();
+        FareService fareService = new FareService();
 
         boolean running = true;
 
@@ -66,7 +68,11 @@ public class Main {
                         break;
 
                     case "2":
-                        bookSeat(scanner, selectedFlight);
+                        bookSeat(
+                            scanner,
+                            selectedFlight,
+                            fareService
+                        );
                         break;
 
                     case "3":
@@ -183,7 +189,8 @@ public class Main {
 
     private static void bookSeat(
         Scanner scanner,
-        Flight flight
+        Flight flight,
+        FareService fareService
     ) {
 
         Seat selectedSeat;
@@ -243,6 +250,10 @@ public class Main {
 
         if (selectedSeat.book(passenger)) {
 
+            double fare = fareService.calculateFare(selectedSeat);
+
+            String seatClass = fareService.getSeatClass(selectedSeat);
+
             System.out.println("\n===== BOOKING CONFIRMATION =====");
 
             System.out.println(
@@ -255,6 +266,15 @@ public class Main {
 
             System.out.println(
                 "Passenger: " + passenger.getFullName()
+            );
+
+            System.out.println(
+                "Seat Class: " + seatClass
+            );
+
+            System.out.printf(
+                "Fare: PHP %.2f%n",
+                fare
             );
 
             System.out.println("Booking successful!");
