@@ -4,6 +4,7 @@ package airline.app;
 import java.util.Scanner;
 
 import airline.model.Flight;
+import airline.model.Passenger;
 import airline.model.Seat;
 import airline.service.FlightService;
 
@@ -40,13 +41,14 @@ public class Main {
 
                 System.out.println("1. View seats");
                 System.out.println("2. Book a seat");
-                System.out.println("3. Choose another flight");
+                System.out.println("3. View passenger details");
+                System.out.println("4. Choose another flight");
                 System.out.println("0. Exit");
 
                 String choice = readValidChoice(
                     scanner,
                     "Choose an option: ",
-                    "1", "2", "3", "0"
+                    "1", "2", "3", "4", "0"
                 );
 
                 switch (choice) {
@@ -60,6 +62,10 @@ public class Main {
                         break;
 
                     case "3":
+                        viewPassengerDetails(scanner, selectedFlight);
+                        break;
+
+                    case "4":
                         flightMenu = false;
                         break;
 
@@ -95,11 +101,9 @@ public class Main {
             String input = scanner.nextLine().trim();
 
             if (input.equals("0")) {
-
                 System.out.println(
                     "Thank you for using ReaverAirline!"
                 );
-
                 return null;
             }
 
@@ -168,6 +172,8 @@ public class Main {
         Flight flight
     ) {
 
+        Seat selectedSeat;
+
         while (true) {
 
             System.out.print(
@@ -177,12 +183,11 @@ public class Main {
             String requestedSeat = scanner.nextLine().trim();
 
             if (requestedSeat.equals("0")) {
-
                 System.out.println("Booking attempt cancelled.");
                 return;
             }
 
-            Seat selectedSeat = findSeat(
+            selectedSeat = findSeat(
                 flight.getSeats(),
                 requestedSeat
             );
@@ -190,7 +195,7 @@ public class Main {
             if (selectedSeat == null) {
 
                 System.out.println(
-                    "Invalid seat number. Please enter an available seat from the list."
+                    "Invalid seat number. Please enter a seat from the list."
                 );
 
                 continue;
@@ -205,16 +210,157 @@ public class Main {
                 continue;
             }
 
-            if (selectedSeat.book()) {
+            break;
+        }
+
+        System.out.println("\n===== ENTER PASSENGER INFORMATION =====");
+
+        String fullName = readValidName(scanner);
+        int age = readValidAge(scanner);
+        String contactNumber = readValidContactNumber(scanner);
+
+        Passenger passenger = new Passenger(
+            fullName,
+            age,
+            contactNumber
+        );
+
+        if (selectedSeat.book(passenger)) {
+
+            System.out.println("\n===== BOOKING CONFIRMATION =====");
+            System.out.println(
+                "Flight: " + flight.getFlightNumber()
+            );
+            System.out.println(
+                "Seat: " + selectedSeat.getSeatNumber()
+            );
+            System.out.println(
+                "Passenger: " + passenger.getFullName()
+            );
+            System.out.println(
+                "Booking successful!"
+            );
+
+        } else {
+
+            System.out.println(
+                "Unable to complete booking. Please try again."
+            );
+        }
+    }
+
+    private static String readValidName(Scanner scanner) {
+
+        while (true) {
+
+            System.out.print("Enter full name: ");
+
+            String name = scanner.nextLine().trim();
+
+            if (!name.isEmpty()) {
+                return name;
+            }
+
+            System.out.println(
+                "Name cannot be empty. Please enter your full name."
+            );
+        }
+    }
+
+    private static int readValidAge(Scanner scanner) {
+
+        while (true) {
+
+            System.out.print("Enter age: ");
+
+            String input = scanner.nextLine().trim();
+
+            try {
+
+                int age = Integer.parseInt(input);
+
+                if (age >= 1 && age <= 120) {
+                    return age;
+                }
 
                 System.out.println(
-                    "Seat " + selectedSeat.getSeatNumber()
-                    + " on flight " + flight.getFlightNumber()
-                    + " has been booked."
+                    "Invalid age. Please enter an age between 1 and 120."
+                );
+
+            } catch (NumberFormatException e) {
+
+                System.out.println(
+                    "Invalid input. Please enter your age using numbers."
+                );
+            }
+        }
+    }
+
+    private static String readValidContactNumber(Scanner scanner) {
+
+        while (true) {
+
+            System.out.print("Enter contact number (7-15 digits): ");
+
+            String contactNumber = scanner.nextLine().trim();
+
+            if (contactNumber.matches("[0-9]{7,15}")) {
+                return contactNumber;
+            }
+
+            System.out.println(
+                "Invalid contact number. Enter 7 to 15 digits only."
+            );
+        }
+    }
+
+    private static void viewPassengerDetails(
+        Scanner scanner,
+        Flight flight
+    ) {
+
+        while (true) {
+
+            System.out.print(
+                "Enter booked seat number to view passenger details (or 0 to return): "
+            );
+
+            String seatNumber = scanner.nextLine().trim();
+
+            if (seatNumber.equals("0")) {
+                return;
+            }
+
+            Seat seat = findSeat(flight.getSeats(), seatNumber);
+
+            if (seat == null) {
+
+                System.out.println(
+                    "Invalid seat number. Please try again."
+                );
+
+                continue;
+            }
+
+            if (!seat.isBooked() || seat.getPassenger() == null) {
+
+                System.out.println(
+                    "This seat has no passenger booking yet."
                 );
 
                 return;
             }
+
+            System.out.println(
+                "\nFlight: " + flight.getFlightNumber()
+            );
+            System.out.println(
+                "Seat: " + seat.getSeatNumber()
+            );
+
+            seat.getPassenger().displayInfo();
+
+            return;
         }
     }
 
