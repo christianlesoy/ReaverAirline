@@ -6,11 +6,13 @@ public class Seat {
     private String seatNumber;
     private boolean booked;
     private Passenger passenger;
+    private String bookingReference;
 
     public Seat(String seatNumber) {
         this.seatNumber = seatNumber;
         this.booked = false;
         this.passenger = null;
+        this.bookingReference = null;
     }
 
     public String getSeatNumber() {
@@ -25,13 +27,21 @@ public class Seat {
         return passenger;
     }
 
-    public boolean book(Passenger passenger) {
+    public String getBookingReference() {
+        return bookingReference;
+    }
 
-        if (booked || passenger == null) {
+    public boolean book(
+        Passenger passenger,
+        String bookingReference
+    ) {
+
+        if (booked || passenger == null || bookingReference == null) {
             return false;
         }
 
         this.passenger = passenger;
+        this.bookingReference = bookingReference;
         this.booked = true;
 
         return true;

@@ -9,6 +9,7 @@ import airline.model.Seat;
 import airline.service.FlightService;
 import airline.service.BookingService;
 import airline.service.FareService;
+import airline.service.TicketService;
 
 public class Main {
 
@@ -19,6 +20,7 @@ public class Main {
         FlightService flightService = new FlightService();
         BookingService bookingService = new BookingService();
         FareService fareService = new FareService();
+        TicketService ticketService = new TicketService();
 
         boolean running = true;
 
@@ -71,7 +73,8 @@ public class Main {
                         bookSeat(
                             scanner,
                             selectedFlight,
-                            fareService
+                            fareService,
+                            ticketService
                         );
                         break;
 
@@ -190,7 +193,8 @@ public class Main {
     private static void bookSeat(
         Scanner scanner,
         Flight flight,
-        FareService fareService
+        FareService fareService,
+        TicketService ticketService
     ) {
 
         Seat selectedSeat;
@@ -248,7 +252,10 @@ public class Main {
             contactNumber
         );
 
-        if (selectedSeat.book(passenger)) {
+        String bookingReference =
+            ticketService.generateBookingReference();
+
+        if (selectedSeat.book(passenger, bookingReference)) {
 
             double fare = fareService.calculateFare(selectedSeat);
 
@@ -277,7 +284,19 @@ public class Main {
                 fare
             );
 
+            System.out.println(
+                "Booking Reference: " + bookingReference
+            );
+
             System.out.println("Booking successful!");
+
+            ticketService.displayTicket(
+                flight,
+                selectedSeat,
+                passenger,
+                bookingReference,
+                fareService
+            );
 
         } else {
 
