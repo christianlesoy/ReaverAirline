@@ -7,13 +7,16 @@ import airline.model.Flight;
 import airline.model.Passenger;
 import airline.model.Seat;
 import airline.service.FlightService;
+import airline.service.BookingService;
 
 public class Main {
 
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
+
         FlightService flightService = new FlightService();
+        BookingService bookingService = new BookingService();
 
         boolean running = true;
 
@@ -23,7 +26,10 @@ public class Main {
 
             flightService.displayFlights();
 
-            Flight selectedFlight = selectFlight(scanner, flightService);
+            Flight selectedFlight = selectFlight(
+                scanner,
+                flightService
+            );
 
             if (selectedFlight == null) {
                 running = false;
@@ -35,6 +41,7 @@ public class Main {
             while (flightMenu) {
 
                 System.out.println("\n===== REAVER AIRLINE =====");
+
                 System.out.println(
                     "Selected Flight: " + selectedFlight.getFlightNumber()
                 );
@@ -42,13 +49,14 @@ public class Main {
                 System.out.println("1. View seats");
                 System.out.println("2. Book a seat");
                 System.out.println("3. View passenger details");
-                System.out.println("4. Choose another flight");
+                System.out.println("4. View all bookings");
+                System.out.println("5. Choose another flight");
                 System.out.println("0. Exit");
 
                 String choice = readValidChoice(
                     scanner,
                     "Choose an option: ",
-                    "1", "2", "3", "4", "0"
+                    "1", "2", "3", "4", "5", "0"
                 );
 
                 switch (choice) {
@@ -66,6 +74,10 @@ public class Main {
                         break;
 
                     case "4":
+                        bookingService.displayBookings(selectedFlight);
+                        break;
+
+                    case "5":
                         flightMenu = false;
                         break;
 
@@ -101,9 +113,11 @@ public class Main {
             String input = scanner.nextLine().trim();
 
             if (input.equals("0")) {
+
                 System.out.println(
                     "Thank you for using ReaverAirline!"
                 );
+
                 return null;
             }
 
@@ -183,7 +197,9 @@ public class Main {
             String requestedSeat = scanner.nextLine().trim();
 
             if (requestedSeat.equals("0")) {
+
                 System.out.println("Booking attempt cancelled.");
+
                 return;
             }
 
@@ -228,18 +244,20 @@ public class Main {
         if (selectedSeat.book(passenger)) {
 
             System.out.println("\n===== BOOKING CONFIRMATION =====");
+
             System.out.println(
                 "Flight: " + flight.getFlightNumber()
             );
+
             System.out.println(
                 "Seat: " + selectedSeat.getSeatNumber()
             );
+
             System.out.println(
                 "Passenger: " + passenger.getFullName()
             );
-            System.out.println(
-                "Booking successful!"
-            );
+
+            System.out.println("Booking successful!");
 
         } else {
 
@@ -331,7 +349,10 @@ public class Main {
                 return;
             }
 
-            Seat seat = findSeat(flight.getSeats(), seatNumber);
+            Seat seat = findSeat(
+                flight.getSeats(),
+                seatNumber
+            );
 
             if (seat == null) {
 
@@ -354,6 +375,7 @@ public class Main {
             System.out.println(
                 "\nFlight: " + flight.getFlightNumber()
             );
+
             System.out.println(
                 "Seat: " + seat.getSeatNumber()
             );

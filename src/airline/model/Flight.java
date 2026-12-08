@@ -27,11 +27,24 @@ public class Flight {
         return flightNumber;
     }
 
+    public String getOrigin() {
+        return origin;
+    }
+
+    public String getDestination() {
+        return destination;
+    }
+
+    public String getDepartureTime() {
+        return departureTime;
+    }
+
     public Seat[] getSeats() {
         return seats;
     }
 
     public void displayInfo() {
+
         System.out.printf(
             "%-10s %-15s %-15s %-12s%n",
             flightNumber,
