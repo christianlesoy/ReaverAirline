@@ -1,126 +1,152 @@
 # ReaverAirline - Airline Ticket Booking System
 
-**IT-OOPROG21 Final Project**  
-**Version 1.0 (development version)**
+IT-OOPROG21 Final Project
 
-This project is a menu-driven, console-based airline ticket booking system developed in Java. It is being built in small, working phases. Each phase is intended to be committed separately so the Git history shows the actual development process.
-
-> This is the starter structure. Source code will be added phase by phase. Features and OOP concepts marked as planned are not yet implemented.
+> Version 1 (testing version). Not all features and OOP concepts are included yet.
 
 ## Members and Section
 
-| Member | Section |
+| **Member** | **Section** |
 |---|---|
 | Lesoy, Christian Chael M. | BSIT-2E |
 | Ralota, Arturo | BSIT-2E |
 
 ## Features
 
-### Planned features
-- Menu-driven console application that returns to the main menu until the user chooses Exit.
-- Display available sample flights and their seat availability.
-- Display seats and their current booking status.
-- Book one or more seats for a passenger.
-- Calculate the total fare based on seat class.
-- Generate a booking reference and print a ticket / e-boarding-pass summary.
-- Cancel a booking and return its seats to Available status.
-- Validate user input and display helpful messages instead of terminating unexpectedly.
+- Menu-driven console program that repeats until the user chooses Exit.
+- 6 sample Economy seats stored in an array.
+- **[1] View seats**: displays the seat number, seat class, fare, and booking status (Available / Booked).
+- **[2] Book a seat**: enter a seat number to change its status from Available to Booked.
+- Economy seats have a sample fare of ₱3,500.00 per seat.
 
-## Fare Rules
+Not yet added: Business seats, flight information, passenger details, multiple-seat booking, total fare calculation, ticket summary, booking reference, cancellation, and boarding pass.
 
-Planned fare calculation:
-- Economy seats use the Economy fare.
-- Business seats use the Business fare.
-- The total booking fare is the sum of the fares for all selected seats.
-- The final fare values will be documented here when the seat classes are implemented.
+### Fare Rules
 
-## Input Checks
+- Economy seat fare: ₱3,500.00 per seat.
+- The fare is displayed when viewing the available seats.
+- Total booking cost will be added when the booking process is expanded.
 
-The completed program is intended to handle:
-- Letters or invalid values entered where a menu number is expected.
-- Unknown flight IDs.
-- Empty passenger names.
-- Unknown seat IDs.
-- Seats that are already booked.
-- Duplicate seat IDs in one booking request.
-- Empty seat selections.
-- Invalid or unknown booking references.
-- Cancellation requests for bookings that cannot be cancelled.
+### Input Checks
 
-A booking should validate all requested seats before changing any seat status. This prevents a partly completed booking when one of the selected seats is invalid or unavailable.
+The program displays a message instead of crashing when the user enters:
+
+- An invalid menu choice or letters instead of a menu number.
+- An unknown seat number.
+- A seat that has already been booked.
 
 ## How to Run
 
-**Requirements:** JDK 17 or newer and Visual Studio Code (or another Java editor).
+Requires the JDK (Java 17 or newer recommended).
 
-Open the project folder in Visual Studio Code. Open the integrated terminal using **Terminal > New Terminal**.
+Open the project folder in Visual Studio Code. Open a terminal in the project folder, then compile the source files:
 
-Compile the Java source files from the project root:
-
-### Windows PowerShell
+**Windows PowerShell**
 ```powershell
 javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 ```
 
-### macOS / Linux
-```bash
-javac -d out $(find src -name "*.java")
-```
+Run the program:
 
-Run the application:
-
-```bash
+```powershell
 java -cp out airline.app.Main
 ```
 
-After later phases add classes, the same compile-and-run commands should continue to work. No `.bat` launcher is required; the project is intended to be run manually from the VS Code terminal.
-
 ## Sample Run
 
-The sample run will be added after the first working phase. It will be updated as the booking features are introduced.
+```text
+===== REAVER AIRLINE =====
+1. View seats
+2. Book a seat
+0. Exit
+Choose an option: 1
+
+Seat       Class        Fare        Status
+-----------------------------------------------
+1A         Economy      ₱3500.00    Available
+1B         Economy      ₱3500.00    Available
+2A         Economy      ₱3500.00    Available
+2B         Economy      ₱3500.00    Available
+3A         Economy      ₱3500.00    Available
+3B         Economy      ₱3500.00    Available
+
+===== REAVER AIRLINE =====
+1. View seats
+2. Book a seat
+0. Exit
+Choose an option: 2
+Enter seat number: 1A
+Seat 1A has been booked.
+
+===== REAVER AIRLINE =====
+1. View seats
+2. Book a seat
+0. Exit
+Choose an option: 2
+Enter seat number: 1A
+Seat 1A is already booked.
+
+===== REAVER AIRLINE =====
+1. View seats
+2. Book a seat
+0. Exit
+Choose an option: 0
+Thank you for using ReaverAirline!
+```
 
 ## OOP Concepts Used
 
-| Concept | Planned implementation |
+| **Concept** | **Where** |
 |---|---|
-| Classes and constructors | `Main`, `Seat`, `Flight`, ticket and service classes |
-| Encapsulation | Private fields with controlled access through methods |
-| Inheritance | `EconomySeat` and `BusinessSeat` inherit from `Seat` |
-| Abstraction | `Seat` will become an abstract parent class when the seat subclasses are introduced |
-| Polymorphism | A parent-type `Seat` reference/array will work with overridden subclass behavior |
-| Interface | A booking-related interface will define the booking operations |
-| Arrays | Sample flights and/or seats will be stored in arrays |
-| Control structures | Menu loops, selection logic, and input validation |
+| Classes and constructors | `Seat` and `EconomySeat` constructors |
+| Encapsulation | Private fields in `Seat` and `EconomySeat`; booking status is changed through `book()` |
+| Inheritance | `EconomySeat` extends `Seat` |
+| Abstraction | Not yet added |
+| Polymorphism | `Seat[]` stores `EconomySeat` objects, and the overridden `displayInfo()` method is called |
+| Interfaces | Not yet added |
+| Program logic | Array of seats, methods, if/else, while and for loops, and input checks in `Main` |
 
 ## Class Diagram
 
-The planned class diagram will be added and updated as the implementation progresses. The final diagram will reflect the classes and relationships actually present in the source code.
+```mermaid
+classDiagram
+    class Seat {
+        -String seatNumber
+        -boolean booked
+        +Seat(String seatNumber)
+        +getSeatNumber() String
+        +isBooked() boolean
+        +book() boolean
+        +displayInfo() void
+    }
+
+    class EconomySeat {
+        -double fare
+        +EconomySeat(String seatNumber, double fare)
+        +getFare() double
+        +displayInfo() void
+    }
+
+    Seat <|-- EconomySeat
+```
 
 ## Files
 
-| File / Folder | Purpose |
+| **File** | **Purpose** |
 |---|---|
-| `src/airline/app/` | Application entry point and console menu |
-| `src/airline/model/` | Flight, seat, and ticket model classes |
-| `src/airline/service/` | Booking interface and booking logic |
-| `docs/` | Supporting project documentation |
-| `README.md` | Project overview, instructions, OOP concepts, and documentation |
+| `Main.java` | Main class: sample seats, menu, view and book operations, and seat search |
+| `Seat.java` | Parent seat class with private fields, constructor, booking status, and display method |
+| `EconomySeat.java` | Economy seat subclass with fare information and its own display method |
 
 ## Member Contributions
 
-Contributions will be recorded as the project is developed. Each member should make their own commits for the work they actually complete.
-
-| Member | Contributions |
+| **Member** | **Files / Methods** |
 |---|---|
-| Lesoy, Christian Chael M. | To be filled in with actual completed phases and commits |
-| Ralota, Arturo | To be filled in with actual completed phases and commits |
+| Lesoy, Christian Chael M. | To be updated based on completed commits |
+| Ralota, Arturo | To be updated based on completed commits |
 
 ## Submission
 
-- **Repository URL:** Add the shared GitHub repository URL here.
-- **Final commit link:** Add the final commit link after the project is completed.
-- **Deadline:** December 10, 2026, 8:00 PM (Philippine time).
-
----
-
-**Development rule:** Each phase must compile and run before moving to the next phase. Commit the working phase first; then add the next feature in a separate commit. The README and class diagram should be updated when the implementation changes.
+- Repository URL: Add the ReaverAirline GitHub repository URL.
+- Final commit link:
+- Deadline: December 10, 2026, 8:00 PM (Philippine time).
