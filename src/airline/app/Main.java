@@ -3,6 +3,8 @@ package airline.app;
 
 import java.util.Scanner;
 import airline.model.Seat;
+import airline.model.EconomySeat;
+import airline.model.BusinessSeat;
 
 public class Main {
 
@@ -11,12 +13,12 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         Seat[] seats = {
-            new Seat("1A"),
-            new Seat("1B"),
-            new Seat("2A"),
-            new Seat("2B"),
-            new Seat("3A"),
-            new Seat("3B")
+            new BusinessSeat("1A", 7500.00),
+            new BusinessSeat("1B", 7500.00),
+            new EconomySeat("2A", 3500.00),
+            new EconomySeat("2B", 3500.00),
+            new EconomySeat("3A", 3500.00),
+            new EconomySeat("3B", 3500.00)
         };
 
         boolean running = true;
@@ -34,8 +36,17 @@ public class Main {
             switch (choice) {
 
                 case "1":
-                    System.out.println("\nSeat       Status");
-                    System.out.println("----------------------");
+                    System.out.printf(
+                        "%-10s %-12s %-13s %-12s%n",
+                        "Seat",
+                        "Class",
+                        "Fare",
+                        "Status"
+                    );
+
+                    System.out.println(
+                        "-----------------------------------------------------"
+                    );
 
                     for (Seat seat : seats) {
                         seat.displayInfo();
@@ -44,27 +55,36 @@ public class Main {
 
                 case "2":
                     System.out.print("Enter seat number: ");
+
                     String requestedSeat = scanner.nextLine().trim();
 
                     Seat selectedSeat = findSeat(seats, requestedSeat);
 
                     if (selectedSeat == null) {
+
                         System.out.println(
                             "Seat not found. Please check the seat number."
                         );
+
                     } else if (selectedSeat.book()) {
+
                         System.out.println(
-                            "Seat " + requestedSeat + " has been booked."
+                            "Seat " + requestedSeat.toUpperCase()
+                                + " has been booked."
                         );
+
                     } else {
+
                         System.out.println(
-                            "Seat " + requestedSeat + " is already booked."
+                            "Seat " + requestedSeat.toUpperCase()
+                                + " is already booked."
                         );
                     }
                     break;
 
                 case "0":
                     running = false;
+
                     System.out.println(
                         "Thank you for using ReaverAirline!"
                     );
