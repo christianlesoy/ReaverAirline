@@ -55,12 +55,13 @@ public class Main {
                 System.out.println("4. View all bookings");
                 System.out.println("5. Choose another flight");
                 System.out.println("6. Cancel booking");
+                System.out.println("7. Look up booking");
                 System.out.println("0. Exit");
 
                 String choice = readValidChoice(
                     scanner,
                     "Choose an option: ",
-                    "1", "2", "3", "4", "5", "6", "0"
+                    "1", "2", "3", "4", "5", "6", "7", "0"
                 );
 
                 switch (choice) {
@@ -97,8 +98,19 @@ public class Main {
                     case "6":
                         cancelBooking(
                             scanner,
-                            selectedFlight,
-                            bookingService
+                            flightService,
+                            bookingService,
+                            fareService
+                        );
+                        pauseBeforeMenu(scanner);
+                        break;
+
+                    case "7":
+                        lookupBooking(
+                            scanner,
+                            flightService,
+                            bookingService,
+                            fareService
                         );
                         pauseBeforeMenu(scanner);
                         break;
@@ -664,25 +676,68 @@ public class Main {
         }
     }
 
+    private static void lookupBooking(
+        Scanner scanner,
+        FlightService flightService,
+        BookingService bookingService,
+        FareService fareService
+    ) {
+
+        System.out.println("\n===== BOOKING LOOKUP =====");
+
+        System.out.println(
+            "Search for a booking using its unique booking reference."
+        );
+
+        System.out.println("Enter 0 to return without searching.");
+
+        System.out.print("Enter booking reference: ");
+
+        String reference = scanner.nextLine().trim();
+
+        if (reference.equals("0")) {
+            System.out.println("Booking lookup cancelled.");
+            return;
+        }
+
+        Flight bookingFlight = bookingService.findFlightForBooking(
+            flightService.getFlights(),
+            reference
+        );
+
+        if (bookingFlight == null) {
+            System.out.println(
+                "No active booking was found with that reference."
+            );
+            return;
+        }
+
+        Seat seat = bookingService.findBookingByReference(
+            bookingFlight,
+            reference
+        );
+
+        bookingService.displayBookingDetails(
+            bookingFlight,
+            seat,
+            fareService
+        );
+    }
+
     private static void cancelBooking(
         Scanner scanner,
-        Flight flight,
-        BookingService bookingService
+        FlightService flightService,
+        BookingService bookingService,
+        FareService fareService
     ) {
 
         System.out.println("\n===== CANCEL BOOKING =====");
 
         System.out.println(
-            "Flight: " + flight.getFlightNumber()
+            "You can cancel a booking from any available flight."
         );
 
-        System.out.println(
-            "Route: " + flight.getOrigin() + " to " + flight.getDestination()
-        );
-
-        System.out.println(
-            "Enter 0 to return without cancelling."
-        );
+        System.out.println("Enter 0 to return without cancelling.");
 
         System.out.print("Enter booking reference: ");
 
@@ -693,47 +748,34 @@ public class Main {
             return;
         }
 
-        Seat seat = bookingService.findBookingByReference(
-            flight,
+        Flight bookingFlight = bookingService.findFlightForBooking(
+            flightService.getFlights(),
             reference
         );
 
-        if (seat == null) {
+        if (bookingFlight == null) {
 
             System.out.println(
-                "Booking reference not found for this flight."
+                "No active booking was found with that reference."
             );
 
             return;
         }
 
-        Passenger passenger = seat.getPassenger();
-
-        System.out.println("\n===== BOOKING DETAILS =====");
-
-        System.out.println(
-            "Booking Reference: " + seat.getBookingReference()
+        Seat seat = bookingService.findBookingByReference(
+            bookingFlight,
+            reference
         );
 
-        System.out.println(
-            "Passenger: " + passenger.getFullName()
-        );
-
-        System.out.println(
-            "Flight: " + flight.getFlightNumber()
-        );
-
-        System.out.println(
-            "Seat: " + seat.getSeatNumber()
-        );
-
-        System.out.println(
-            "Are you sure you want to cancel this booking? (Y/N)"
+        bookingService.displayBookingDetails(
+            bookingFlight,
+            seat,
+            fareService
         );
 
         String confirmation = readValidChoice(
             scanner,
-            "Confirm cancellation: ",
+            "Are you sure you want to cancel this booking? (Y/N): ",
             "Y", "N"
         );
 
@@ -748,12 +790,12 @@ public class Main {
 
         if (bookingService.cancelBooking(seat)) {
 
-            System.out.println(
-                "\nBooking successfully cancelled."
-            );
+            System.out.println("\nBooking successfully cancelled.");
 
             System.out.println(
-                "Seat " + seat.getSeatNumber() + " is now available again."
+                "Seat " + seat.getSeatNumber()
+                    + " on flight " + bookingFlight.getFlightNumber()
+                    + " is now available again."
             );
 
         } else {

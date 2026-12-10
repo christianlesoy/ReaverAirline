@@ -1,4 +1,3 @@
-
 package airline.service;
 
 import airline.model.Flight;
@@ -76,6 +75,10 @@ public class BookingService {
         String bookingReference
     ) {
 
+        if (flight == null || bookingReference == null) {
+            return null;
+        }
+
         for (Seat seat : flight.getSeats()) {
 
             if (seat.isBooked()
@@ -89,6 +92,85 @@ public class BookingService {
         }
 
         return null;
+    }
+
+    public Flight findFlightForBooking(
+        Flight[] flights,
+        String bookingReference
+    ) {
+
+        if (flights == null || bookingReference == null
+            || bookingReference.trim().isEmpty()) {
+            return null;
+        }
+
+        for (Flight flight : flights) {
+
+            if (findBookingByReference(flight, bookingReference) != null) {
+                return flight;
+            }
+        }
+
+        return null;
+    }
+
+    public void displayBookingDetails(
+        Flight flight,
+        Seat seat,
+        FareService fareService
+    ) {
+
+        if (flight == null || seat == null || !seat.isBooked()
+            || seat.getPassenger() == null) {
+
+            System.out.println("Booking details are not available.");
+            return;
+        }
+
+        Passenger passenger = seat.getPassenger();
+
+        System.out.println("\n===== BOOKING DETAILS =====");
+
+        System.out.println(
+            "Booking Reference: " + seat.getBookingReference()
+        );
+
+        System.out.println(
+            "Booking Status: Active"
+        );
+
+        System.out.println(
+            "Passenger Name: " + passenger.getFullName()
+        );
+
+        System.out.println(
+            "Flight Number: " + flight.getFlightNumber()
+        );
+
+        System.out.println(
+            "Origin: " + flight.getOrigin()
+        );
+
+        System.out.println(
+            "Destination: " + flight.getDestination()
+        );
+
+        System.out.println(
+            "Departure Time: " + flight.getDepartureTime()
+        );
+
+        System.out.println(
+            "Seat Number: " + seat.getSeatNumber()
+        );
+
+        System.out.println(
+            "Seat Class: " + fareService.getSeatClass(seat)
+        );
+
+        System.out.printf(
+            "Fare: PHP %.2f%n",
+            fareService.calculateFare(seat)
+        );
     }
 
     public boolean cancelBooking(Seat seat) {

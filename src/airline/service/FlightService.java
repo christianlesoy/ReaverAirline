@@ -1,4 +1,3 @@
-
 package airline.service;
 
 import airline.model.Flight;
@@ -69,6 +68,10 @@ public class FlightService {
         for (Flight flight : flights) {
             flight.displayInfo();
         }
+    }
+
+    public Flight[] getFlights() {
+        return flights;
     }
 
     public Flight findFlight(String flightNumber) {
