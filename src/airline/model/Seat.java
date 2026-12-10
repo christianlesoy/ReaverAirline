@@ -47,6 +47,19 @@ public class Seat {
         return true;
     }
 
+    public boolean cancelBooking() {
+
+        if (!booked) {
+            return false;
+        }
+
+        this.passenger = null;
+        this.bookingReference = null;
+        this.booked = false;
+
+        return true;
+    }
+
     public void displayInfo() {
 
         String status = booked ? "Booked" : "Available";

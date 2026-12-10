@@ -36,7 +36,6 @@ public class Main {
             );
 
             if (selectedFlight == null) {
-                running = false;
                 break;
             }
 
@@ -55,18 +54,20 @@ public class Main {
                 System.out.println("3. View passenger details");
                 System.out.println("4. View all bookings");
                 System.out.println("5. Choose another flight");
+                System.out.println("6. Cancel booking");
                 System.out.println("0. Exit");
 
                 String choice = readValidChoice(
                     scanner,
                     "Choose an option: ",
-                    "1", "2", "3", "4", "5", "0"
+                    "1", "2", "3", "4", "5", "6", "0"
                 );
 
                 switch (choice) {
 
                     case "1":
                         displaySeats(selectedFlight);
+                        pauseBeforeMenu(scanner);
                         break;
 
                     case "2":
@@ -76,18 +77,30 @@ public class Main {
                             fareService,
                             ticketService
                         );
+                        pauseBeforeMenu(scanner);
                         break;
 
                     case "3":
                         viewPassengerDetails(scanner, selectedFlight);
+                        pauseBeforeMenu(scanner);
                         break;
 
                     case "4":
                         bookingService.displayBookings(selectedFlight);
+                        pauseBeforeMenu(scanner);
                         break;
 
                     case "5":
                         flightMenu = false;
+                        break;
+
+                    case "6":
+                        cancelBooking(
+                            scanner,
+                            selectedFlight,
+                            bookingService
+                        );
+                        pauseBeforeMenu(scanner);
                         break;
 
                     case "0":
@@ -95,7 +108,7 @@ public class Main {
                         running = false;
 
                         System.out.println(
-                            "Thank you for using ReaverAirline!"
+                            "\nThank you for using ReaverAirline!"
                         );
                         break;
 
@@ -106,6 +119,17 @@ public class Main {
         }
 
         scanner.close();
+    }
+
+    private static void pauseBeforeMenu(Scanner scanner) {
+
+        System.out.println();
+
+        System.out.print(
+            "Press ENTER to return to the menu..."
+        );
+
+        scanner.nextLine();
     }
 
     private static Flight selectFlight(
@@ -170,7 +194,7 @@ public class Main {
     private static void displaySeats(Flight flight) {
 
         System.out.println(
-            "\nSeats for Flight " + flight.getFlightNumber()
+            "\n===== SEATS FOR FLIGHT " + flight.getFlightNumber() + " ====="
         );
 
         System.out.printf(
@@ -222,6 +246,7 @@ public class Main {
         String[] bookingReferences = new String[passengerCount];
 
         System.out.println("\n===== SELECT SEATS =====");
+
         System.out.println(
             "Choose " + passengerCount + " different available seat(s)."
         );
@@ -292,7 +317,6 @@ public class Main {
             return;
         }
 
-        // Check all selected seats before making any booking changes.
         for (Seat selectedSeat : selectedSeats) {
 
             if (selectedSeat.isBooked()) {
@@ -305,7 +329,6 @@ public class Main {
             }
         }
 
-        // Confirm each passenger's booking.
         boolean allBookingsSuccessful = true;
 
         for (int i = 0; i < passengerCount; i++) {
@@ -327,10 +350,6 @@ public class Main {
 
             System.out.println(
                 "The booking could not be completed for every passenger."
-            );
-
-            System.out.println(
-                "Please review the booking records before trying again."
             );
 
             return;
@@ -642,6 +661,106 @@ public class Main {
             seat.getPassenger().displayInfo();
 
             return;
+        }
+    }
+
+    private static void cancelBooking(
+        Scanner scanner,
+        Flight flight,
+        BookingService bookingService
+    ) {
+
+        System.out.println("\n===== CANCEL BOOKING =====");
+
+        System.out.println(
+            "Flight: " + flight.getFlightNumber()
+        );
+
+        System.out.println(
+            "Route: " + flight.getOrigin() + " to " + flight.getDestination()
+        );
+
+        System.out.println(
+            "Enter 0 to return without cancelling."
+        );
+
+        System.out.print("Enter booking reference: ");
+
+        String reference = scanner.nextLine().trim();
+
+        if (reference.equals("0")) {
+            System.out.println("Cancellation process cancelled.");
+            return;
+        }
+
+        Seat seat = bookingService.findBookingByReference(
+            flight,
+            reference
+        );
+
+        if (seat == null) {
+
+            System.out.println(
+                "Booking reference not found for this flight."
+            );
+
+            return;
+        }
+
+        Passenger passenger = seat.getPassenger();
+
+        System.out.println("\n===== BOOKING DETAILS =====");
+
+        System.out.println(
+            "Booking Reference: " + seat.getBookingReference()
+        );
+
+        System.out.println(
+            "Passenger: " + passenger.getFullName()
+        );
+
+        System.out.println(
+            "Flight: " + flight.getFlightNumber()
+        );
+
+        System.out.println(
+            "Seat: " + seat.getSeatNumber()
+        );
+
+        System.out.println(
+            "Are you sure you want to cancel this booking? (Y/N)"
+        );
+
+        String confirmation = readValidChoice(
+            scanner,
+            "Confirm cancellation: ",
+            "Y", "N"
+        );
+
+        if (confirmation.equalsIgnoreCase("N")) {
+
+            System.out.println(
+                "Cancellation declined. Your booking remains active."
+            );
+
+            return;
+        }
+
+        if (bookingService.cancelBooking(seat)) {
+
+            System.out.println(
+                "\nBooking successfully cancelled."
+            );
+
+            System.out.println(
+                "Seat " + seat.getSeatNumber() + " is now available again."
+            );
+
+        } else {
+
+            System.out.println(
+                "Unable to cancel this booking. Please try again."
+            );
         }
     }
 

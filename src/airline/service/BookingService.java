@@ -70,4 +70,33 @@ public class BookingService {
             "Total bookings: " + bookingCount
         );
     }
+
+    public Seat findBookingByReference(
+        Flight flight,
+        String bookingReference
+    ) {
+
+        for (Seat seat : flight.getSeats()) {
+
+            if (seat.isBooked()
+                && seat.getBookingReference() != null
+                && seat.getBookingReference().equalsIgnoreCase(
+                    bookingReference
+                )) {
+
+                return seat;
+            }
+        }
+
+        return null;
+    }
+
+    public boolean cancelBooking(Seat seat) {
+
+        if (seat == null || !seat.isBooked()) {
+            return false;
+        }
+
+        return seat.cancelBooking();
+    }
 }
