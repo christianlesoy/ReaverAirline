@@ -147,6 +147,6 @@ classDiagram
 
 ## Submission
 
-- Repository URL: Add the ReaverAirline GitHub repository URL.
+- Repository URL: [https://github.com/christianlesoy/ReaverAirline]
 - Final commit link:
 - Deadline: December 10, 2026, 8:00 PM (Philippine time).

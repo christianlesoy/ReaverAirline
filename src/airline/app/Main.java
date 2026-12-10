@@ -70,7 +70,7 @@ public class Main {
                         break;
 
                     case "2":
-                        bookSeat(
+                        bookSeats(
                             scanner,
                             selectedFlight,
                             fareService,
@@ -190,31 +190,249 @@ public class Main {
         }
     }
 
-    private static void bookSeat(
+    private static void bookSeats(
         Scanner scanner,
         Flight flight,
         FareService fareService,
         TicketService ticketService
     ) {
 
-        Seat selectedSeat;
+        int passengerCount = readPassengerCount(scanner);
+
+        if (passengerCount == 0) {
+            System.out.println("Booking process cancelled.");
+            return;
+        }
+
+        int availableSeatCount = countAvailableSeats(flight);
+
+        if (availableSeatCount < passengerCount) {
+
+            System.out.println(
+                "Not enough available seats for " + passengerCount
+                    + " passenger(s). Available seats: " + availableSeatCount
+            );
+
+            System.out.println("No seats have been booked.");
+            return;
+        }
+
+        Seat[] selectedSeats = new Seat[passengerCount];
+        Passenger[] passengers = new Passenger[passengerCount];
+        String[] bookingReferences = new String[passengerCount];
+
+        System.out.println("\n===== SELECT SEATS =====");
+        System.out.println(
+            "Choose " + passengerCount + " different available seat(s)."
+        );
+
+        System.out.println(
+            "Enter 0 at any seat prompt to cancel the entire booking."
+        );
+
+        for (int i = 0; i < passengerCount; i++) {
+
+            Seat selectedSeat = selectSeatForPassenger(
+                scanner,
+                flight,
+                selectedSeats,
+                i
+            );
+
+            if (selectedSeat == null) {
+
+                System.out.println(
+                    "Booking process cancelled. No seats were booked."
+                );
+
+                return;
+            }
+
+            selectedSeats[i] = selectedSeat;
+        }
+
+        System.out.println("\n===== ENTER PASSENGER INFORMATION =====");
+
+        for (int i = 0; i < passengerCount; i++) {
+
+            System.out.println(
+                "\nPassenger " + (i + 1) + " of " + passengerCount
+            );
+
+            System.out.println(
+                "Selected Seat: " + selectedSeats[i].getSeatNumber()
+            );
+
+            String fullName = readValidName(scanner);
+            int age = readValidAge(scanner);
+            String contactNumber = readValidContactNumber(scanner);
+
+            passengers[i] = new Passenger(
+                fullName,
+                age,
+                contactNumber
+            );
+        }
+
+        ticketService.displayBookingSummary(
+            flight,
+            selectedSeats,
+            passengers,
+            fareService
+        );
+
+        boolean confirmed = readBookingConfirmation(scanner);
+
+        if (!confirmed) {
+
+            System.out.println(
+                "Booking cancelled. No seats have been reserved."
+            );
+
+            return;
+        }
+
+        // Check all selected seats before making any booking changes.
+        for (Seat selectedSeat : selectedSeats) {
+
+            if (selectedSeat.isBooked()) {
+
+                System.out.println(
+                    "A selected seat is no longer available. No tickets were issued."
+                );
+
+                return;
+            }
+        }
+
+        // Confirm each passenger's booking.
+        boolean allBookingsSuccessful = true;
+
+        for (int i = 0; i < passengerCount; i++) {
+
+            bookingReferences[i] =
+                ticketService.generateBookingReference();
+
+            if (!selectedSeats[i].book(
+                passengers[i],
+                bookingReferences[i]
+            )) {
+
+                allBookingsSuccessful = false;
+                break;
+            }
+        }
+
+        if (!allBookingsSuccessful) {
+
+            System.out.println(
+                "The booking could not be completed for every passenger."
+            );
+
+            System.out.println(
+                "Please review the booking records before trying again."
+            );
+
+            return;
+        }
+
+        System.out.println(
+            "\nAll passenger bookings were successful!"
+        );
+
+        System.out.println(
+            "Generating individual passenger tickets..."
+        );
+
+        for (int i = 0; i < passengerCount; i++) {
+
+            ticketService.displayTicket(
+                flight,
+                selectedSeats[i],
+                passengers[i],
+                bookingReferences[i],
+                fareService
+            );
+        }
+
+        double totalFare = calculateTotalFare(
+            selectedSeats,
+            fareService
+        );
+
+        System.out.printf(
+            "\nTOTAL GROUP FARE: PHP %.2f%n",
+            totalFare
+        );
+    }
+
+    private static int readPassengerCount(Scanner scanner) {
 
         while (true) {
 
             System.out.print(
-                "Enter seat number to book (or 0 to cancel): "
+                "How many passengers would you like to book for? (1-3, or 0 to cancel): "
+            );
+
+            String input = scanner.nextLine().trim();
+
+            try {
+
+                int count = Integer.parseInt(input);
+
+                if (count >= 0 && count <= 3) {
+                    return count;
+                }
+
+                System.out.println(
+                    "Invalid number. Please enter a number from 1 to 3, or 0 to cancel."
+                );
+
+            } catch (NumberFormatException e) {
+
+                System.out.println(
+                    "Invalid input. Please enter a whole number."
+                );
+            }
+        }
+    }
+
+    private static int countAvailableSeats(Flight flight) {
+
+        int count = 0;
+
+        for (Seat seat : flight.getSeats()) {
+
+            if (!seat.isBooked()) {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private static Seat selectSeatForPassenger(
+        Scanner scanner,
+        Flight flight,
+        Seat[] previouslySelectedSeats,
+        int currentPassengerIndex
+    ) {
+
+        while (true) {
+
+            System.out.print(
+                "Enter seat number for Passenger "
+                    + (currentPassengerIndex + 1)
+                    + " (or 0 to cancel): "
             );
 
             String requestedSeat = scanner.nextLine().trim();
 
             if (requestedSeat.equals("0")) {
-
-                System.out.println("Booking attempt cancelled.");
-
-                return;
+                return null;
             }
 
-            selectedSeat = findSeat(
+            Seat selectedSeat = findSeat(
                 flight.getSeats(),
                 requestedSeat
             );
@@ -222,7 +440,7 @@ public class Main {
             if (selectedSeat == null) {
 
                 System.out.println(
-                    "Invalid seat number. Please enter a seat from the list."
+                    "Invalid seat number. Please choose a seat from the list."
                 );
 
                 continue;
@@ -237,73 +455,37 @@ public class Main {
                 continue;
             }
 
-            break;
-        }
-
-        System.out.println("\n===== ENTER PASSENGER INFORMATION =====");
-
-        String fullName = readValidName(scanner);
-        int age = readValidAge(scanner);
-        String contactNumber = readValidContactNumber(scanner);
-
-        Passenger passenger = new Passenger(
-            fullName,
-            age,
-            contactNumber
-        );
-
-        String bookingReference =
-            ticketService.generateBookingReference();
-
-        if (selectedSeat.book(passenger, bookingReference)) {
-
-            double fare = fareService.calculateFare(selectedSeat);
-
-            String seatClass = fareService.getSeatClass(selectedSeat);
-
-            System.out.println("\n===== BOOKING CONFIRMATION =====");
-
-            System.out.println(
-                "Flight: " + flight.getFlightNumber()
-            );
-
-            System.out.println(
-                "Seat: " + selectedSeat.getSeatNumber()
-            );
-
-            System.out.println(
-                "Passenger: " + passenger.getFullName()
-            );
-
-            System.out.println(
-                "Seat Class: " + seatClass
-            );
-
-            System.out.printf(
-                "Fare: PHP %.2f%n",
-                fare
-            );
-
-            System.out.println(
-                "Booking Reference: " + bookingReference
-            );
-
-            System.out.println("Booking successful!");
-
-            ticketService.displayTicket(
-                flight,
+            if (isAlreadySelected(
                 selectedSeat,
-                passenger,
-                bookingReference,
-                fareService
-            );
+                previouslySelectedSeats,
+                currentPassengerIndex
+            )) {
 
-        } else {
+                System.out.println(
+                    "You already selected that seat for another passenger."
+                );
 
-            System.out.println(
-                "Unable to complete booking. Please try again."
-            );
+                continue;
+            }
+
+            return selectedSeat;
         }
+    }
+
+    private static boolean isAlreadySelected(
+        Seat seat,
+        Seat[] selectedSeats,
+        int numberAlreadySelected
+    ) {
+
+        for (int i = 0; i < numberAlreadySelected; i++) {
+
+            if (selectedSeats[i] == seat) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static String readValidName(Scanner scanner) {
@@ -369,6 +551,44 @@ public class Main {
                 "Invalid contact number. Enter 7 to 15 digits only."
             );
         }
+    }
+
+    private static boolean readBookingConfirmation(Scanner scanner) {
+
+        while (true) {
+
+            System.out.print(
+                "Are you sure you want to book these passengers on this flight? (Y/N): "
+            );
+
+            String answer = scanner.nextLine().trim();
+
+            if (answer.equalsIgnoreCase("Y")) {
+                return true;
+            }
+
+            if (answer.equalsIgnoreCase("N")) {
+                return false;
+            }
+
+            System.out.println(
+                "Invalid input. Please enter Y or N."
+            );
+        }
+    }
+
+    private static double calculateTotalFare(
+        Seat[] selectedSeats,
+        FareService fareService
+    ) {
+
+        double total = 0.0;
+
+        for (Seat seat : selectedSeats) {
+            total += fareService.calculateFare(seat);
+        }
+
+        return total;
     }
 
     private static void viewPassengerDetails(

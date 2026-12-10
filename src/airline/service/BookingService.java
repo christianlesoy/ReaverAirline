@@ -26,14 +26,15 @@ public class BookingService {
         System.out.println();
 
         System.out.printf(
-            "%-12s %-20s %-25s%n",
+            "%-10s %-20s %-16s %-12s%n",
             "Seat",
             "Passenger",
+            "Booking Ref",
             "Status"
         );
 
         System.out.println(
-            "------------------------------------------------------------"
+            "------------------------------------------------------------------"
         );
 
         for (Seat seat : flight.getSeats()) {
@@ -43,9 +44,10 @@ public class BookingService {
             if (seat.isBooked() && passenger != null) {
 
                 System.out.printf(
-                    "%-12s %-20s %-25s%n",
+                    "%-10s %-20s %-16s %-12s%n",
                     seat.getSeatNumber(),
                     passenger.getFullName(),
+                    seat.getBookingReference(),
                     "Booked"
                 );
 
@@ -54,13 +56,14 @@ public class BookingService {
         }
 
         if (bookingCount == 0) {
+
             System.out.println(
                 "No bookings have been made for this flight yet."
             );
         }
 
         System.out.println(
-            "------------------------------------------------------------"
+            "------------------------------------------------------------------"
         );
 
         System.out.println(
