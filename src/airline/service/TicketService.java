@@ -89,7 +89,7 @@ public class TicketService {
 
         System.out.println("\n");
         System.out.println("============================================");
-        System.out.println("          REAVERAIRLINE TICKET              ");
+        System.out.println("            REAVERAIRLINE TICKET            ");
         System.out.println("============================================");
 
         System.out.println(
@@ -132,7 +132,7 @@ public class TicketService {
         );
 
         System.out.println("--------------------------------------------");
-        System.out.println("       Thank you for choosing ReaverAirline!");
+        System.out.println("    Thank you for choosing ReaverAirline!   ");
         System.out.println("============================================");
     }
 }

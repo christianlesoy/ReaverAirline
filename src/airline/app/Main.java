@@ -1,4 +1,3 @@
-
 package airline.app;
 
 import java.util.Scanner;
@@ -51,17 +50,15 @@ public class Main {
 
                 System.out.println("1. View seats");
                 System.out.println("2. Book a seat");
-                System.out.println("3. View passenger details");
-                System.out.println("4. View all bookings");
-                System.out.println("5. Choose another flight");
-                System.out.println("6. Cancel booking");
-                System.out.println("7. Look up booking");
+                System.out.println("3. View all bookings");
+                System.out.println("4. Choose another flight");
+                System.out.println("5. Cancel booking");
                 System.out.println("0. Exit");
 
                 String choice = readValidChoice(
                     scanner,
                     "Choose an option: ",
-                    "1", "2", "3", "4", "5", "6", "7", "0"
+                    "1", "2", "3", "4", "5", "0"
                 );
 
                 switch (choice) {
@@ -82,31 +79,16 @@ public class Main {
                         break;
 
                     case "3":
-                        viewPassengerDetails(scanner, selectedFlight);
-                        pauseBeforeMenu(scanner);
-                        break;
-
-                    case "4":
                         bookingService.displayBookings(selectedFlight);
                         pauseBeforeMenu(scanner);
                         break;
 
-                    case "5":
+                    case "4":
                         flightMenu = false;
                         break;
 
-                    case "6":
+                    case "5":
                         cancelBooking(
-                            scanner,
-                            flightService,
-                            bookingService,
-                            fareService
-                        );
-                        pauseBeforeMenu(scanner);
-                        break;
-
-                    case "7":
-                        lookupBooking(
                             scanner,
                             flightService,
                             bookingService,
@@ -620,108 +602,6 @@ public class Main {
         }
 
         return total;
-    }
-
-    private static void viewPassengerDetails(
-        Scanner scanner,
-        Flight flight
-    ) {
-
-        while (true) {
-
-            System.out.print(
-                "Enter booked seat number to view passenger details (or 0 to return): "
-            );
-
-            String seatNumber = scanner.nextLine().trim();
-
-            if (seatNumber.equals("0")) {
-                return;
-            }
-
-            Seat seat = findSeat(
-                flight.getSeats(),
-                seatNumber
-            );
-
-            if (seat == null) {
-
-                System.out.println(
-                    "Invalid seat number. Please try again."
-                );
-
-                continue;
-            }
-
-            if (!seat.isBooked() || seat.getPassenger() == null) {
-
-                System.out.println(
-                    "This seat has no passenger booking yet."
-                );
-
-                return;
-            }
-
-            System.out.println(
-                "\nFlight: " + flight.getFlightNumber()
-            );
-
-            System.out.println(
-                "Seat: " + seat.getSeatNumber()
-            );
-
-            seat.getPassenger().displayInfo();
-
-            return;
-        }
-    }
-
-    private static void lookupBooking(
-        Scanner scanner,
-        FlightService flightService,
-        BookingService bookingService,
-        FareService fareService
-    ) {
-
-        System.out.println("\n===== BOOKING LOOKUP =====");
-
-        System.out.println(
-            "Search for a booking using its unique booking reference."
-        );
-
-        System.out.println("Enter 0 to return without searching.");
-
-        System.out.print("Enter booking reference: ");
-
-        String reference = scanner.nextLine().trim();
-
-        if (reference.equals("0")) {
-            System.out.println("Booking lookup cancelled.");
-            return;
-        }
-
-        Flight bookingFlight = bookingService.findFlightForBooking(
-            flightService.getFlights(),
-            reference
-        );
-
-        if (bookingFlight == null) {
-            System.out.println(
-                "No active booking was found with that reference."
-            );
-            return;
-        }
-
-        Seat seat = bookingService.findBookingByReference(
-            bookingFlight,
-            reference
-        );
-
-        bookingService.displayBookingDetails(
-            bookingFlight,
-            seat,
-            fareService
-        );
     }
 
     private static void cancelBooking(
